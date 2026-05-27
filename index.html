@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/>
+<meta name="theme-color" content="#0a1628"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Vistorias AMN"/>
+<meta name="description" content="Sistema de Vistorias a Embarcações – AMN"/>
+<title>Vistorias AMN</title>
+
+<link rel="manifest" href="manifest.json"/>
+
+<style>
+:root {
+  --navy:  #0a1628;
+  --deep:  #0d1f3c;
+  --teal:  #0e7490;
+  --cyan:  #22d3ee;
+  --gold:  #f59e0b;
+  --lime:  #84cc16;
+  --red:   #ef4444;
+  --muted: #94a3b8;
+  --text:  #e2e8f0;
+  --white: #f8fafc;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:'Georgia',serif;color:var(--text)}
+#app{height:100%;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--deep);
+  border-bottom:1px solid #ffffff12;
+  padding: calc(12px + var(--safe-top)) 16px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;position:relative;z-index:20;
+}
+.topbar-back{
+  background:transparent;border:1px solid #ffffff25;border-radius:8px;
+  color:var(--muted);padding:8px 12px;font-size:13px;cursor:pointer;
+  font-family:inherit;display:flex;align-items:center;gap:6px;
+  min-width:44px;min-height:44px;
+}
+.topbar-title{flex:1;padding:0 12px}
+.topbar-title h1{font-size:15px;font-weight:800;color:var(--white);line-height:1.2}
+.topbar-title p{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── SCROLL CONTENT ── */
+.page{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(80px + var(--safe-bot))}
+
+/* ── BOTTOM NAV ── */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:8px 16px calc(8px + var(--safe-bot));
+  background:var(--deep);border-top:1px solid #ffffff12;
+  display:flex;gap:8px;z-index:20;flex-shrink:0;
+}
+.btn{
+  flex:1;padding:12px;border:none;border-radius:10px;font-family:inherit;
+  font-size:14px;font-weight:700;cursor:pointer;
+  min-height:48px;transition:opacity .15s,transform .1s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn-cyan{background:var(--cyan);color:var(--navy)}
+.btn-teal{background:var(--teal);color:var(--white)}
+.btn-slate{background:#1e3a5f;color:var(--white)}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-ghost{background:transparent;border:1px solid #ffffff22;color:var(--muted)}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{font-size:11px;font-weight:800;color:var(--cyan);text-transform:uppercase;letter-spacing:.1em;padding:20px 16px 8px;border-bottom:1px solid #0e749033;margin-bottom:4px}
+
+/* ── CARDS ── */
+.card{background:var(--deep);border-radius:14px;margin:8px 16px;padding:16px;border:1px solid #ffffff10}
+.card-active{border-color:var(--cyan)44}
+
+/* ── VESSEL TYPE GRID ── */
+.vtype-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px}
+.vtype-btn{
+  background:var(--deep);border:1px solid #ffffff18;border-radius:10px;
+  padding:12px 10px;text-align:left;cursor:pointer;font-family:inherit;
+  color:var(--muted);font-size:12px;font-weight:600;line-height:1.3;
+  min-height:56px;display:flex;align-items:center;transition:all .15s;
+}
+.vtype-btn:active{transform:scale(.97)}
+.vtype-btn.selected{background:#22d3ee18;border-color:var(--cyan);color:var(--cyan)}
+
+/* ── INSP TYPE BUTTONS ── */
+.itype-list{display:flex;flex-direction:column;gap:8px;padding:0 16px}
+.itype-btn{
+  background:var(--deep);border:1px solid #ffffff18;border-radius:10px;
+  padding:14px 16px;cursor:pointer;font-family:inherit;color:var(--muted);
+  font-size:13px;font-weight:600;text-align:left;min-height:48px;transition:all .15s;
+}
+.itype-btn:active{transform:scale(.97)}
+.itype-btn.selected{background:#22d3ee18;border-color:var(--cyan);color:var(--cyan)}
+
+/* ── FORM FIELDS ── */
+.fld-group{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.fld input{
+  background:#ffffff0a;border:1px solid #ffffff20;border-radius:8px;
+  padding:11px 12px;color:var(--text);font-size:14px;font-family:inherit;
+  outline:none;width:100%;-webkit-appearance:none;
+  min-height:44px;
+}
+.fld input:focus{border-color:var(--cyan)88}
+.fld-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── PROGRESS ── */
+.prog-bar-wrap{height:6px;background:#ffffff15;border-radius:99px;overflow:hidden}
+.prog-bar-fill{height:100%;border-radius:99px;transition:width .4s}
+
+/* ── SECTION TABS (horizontal scroll) ── */
+.sec-tabs{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0}
+.sec-tabs::-webkit-scrollbar{display:none}
+.sec-tab{
+  flex-shrink:0;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;
+  border:1px solid #ffffff18;background:transparent;color:var(--muted);cursor:pointer;
+  font-family:inherit;white-space:nowrap;min-height:36px;transition:all .2s;
+  display:flex;align-items:center;gap:5px;
+}
+.sec-tab.active{background:#22d3ee22;border-color:var(--cyan);color:var(--cyan)}
+.sec-tab .nc-dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0}
+.sec-tab .ok-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);flex-shrink:0}
+
+/* ── CHECK ITEM ── */
+.check-item{
+  background:var(--deep);border-radius:12px;margin:0 16px 10px;padding:14px;
+  border:1px solid #ffffff10;transition:border-color .2s;
+}
+.check-item.ok{border-color:#84cc1644}
+.check-item.nc{border-color:#ef444444;background:#ef444408}
+.check-item-label{font-size:13px;font-weight:700;color:var(--white);line-height:1.4;margin-bottom:6px}
+.check-item-diploma{font-size:10px;color:var(--teal);margin-bottom:10px}
+.status-row{display:flex;gap:6px;margin-bottom:10px}
+.status-btn{
+  flex:1;padding:9px 4px;border-radius:8px;border:1px solid #ffffff20;
+  background:transparent;color:var(--muted);font-size:11px;font-weight:700;
+  cursor:pointer;font-family:inherit;min-height:40px;transition:all .15s;
+  text-align:center;
+}
+.status-btn:active{transform:scale(.96)}
+.status-btn.ok{background:#84cc1622;border-color:var(--lime);color:var(--lime)}
+.status-btn.nc{background:#ef444422;border-color:var(--red);color:var(--red)}
+.status-btn.na{background:#94a3b822;border-color:var(--muted);color:var(--muted)}
+.obs-input{
+  width:100%;background:#ffffff06;border:1px solid #ffffff15;border-radius:8px;
+  padding:9px 11px;color:var(--text);font-size:13px;font-family:inherit;outline:none;
+  min-height:40px;-webkit-appearance:none;
+}
+.obs-input:focus{border-color:#22d3ee55}
+.photos-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.photo-thumb{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid #ffffff20}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-del{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:var(--red);border:none;color:white;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.photo-add{border:1px dashed var(--teal);background:transparent;color:var(--teal);border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer;font-family:inherit;min-height:40px;white-space:nowrap}
+
+/* ── STAT BOXES ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+.stat-box{background:var(--deep);border-radius:10px;padding:12px 8px;text-align:center}
+.stat-n{font-size:24px;font-weight:900;line-height:1}
+.stat-l{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* ── REPORT ITEM ── */
+.rep-item{display:flex;gap:10px;padding:10px 14px;border-radius:8px;margin-bottom:4px;border-left:3px solid transparent}
+.rep-item.ok{border-color:var(--lime)}
+.rep-item.nc{border-color:var(--red);background:#ef444408}
+.rep-item.na{border-color:var(--muted)}
+.rep-item-body{flex:1;min-width:0}
+.rep-item-label{font-size:12px;color:var(--text);line-height:1.4}
+.rep-item-diploma{font-size:10px;color:var(--muted)}
+.rep-item-obs{font-size:11px;color:var(--gold);margin-top:3px}
+.rep-badge{flex-shrink:0;align-self:flex-start;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;white-space:nowrap}
+
+/* ── VERDICT ── */
+.verdict{border-radius:10px;padding:14px 16px;font-size:13px;font-weight:700;margin:0 16px 12px}
+.verdict.pass{background:#84cc1611;border:1px solid #84cc1644;color:var(--lime)}
+.verdict.fail{background:#ef444411;border:1px solid #ef444444;color:var(--red)}
+
+/* ── HOME HERO ── */
+.hero{
+  padding: calc(40px + var(--safe-top)) 20px 32px;
+  background:linear-gradient(160deg,#0d1f3c 0%,#0a2540 60%,#051020 100%);
+  position:relative;overflow:hidden;
+}
+.hero-anchor{position:absolute;right:-30px;bottom:-20px;font-size:180px;opacity:.04;user-select:none;line-height:1}
+.hero-badge{font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.hero-badge span{color:var(--cyan)}
+.hero h1{font-size:clamp(26px,8vw,36px);font-weight:900;color:var(--white);line-height:1.1;margin:12px 0 10px}
+.hero h1 span{color:var(--cyan)}
+.hero p{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:28px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.feature-card{background:var(--deep);border-radius:12px;padding:16px;border:1px solid #ffffff10}
+.feature-card .ico{font-size:24px;margin-bottom:8px}
+.feature-card h3{font-size:12px;font-weight:700;color:var(--white);margin-bottom:4px}
+.feature-card p{font-size:11px;color:var(--muted);line-height:1.4}
+
+/* ── BANNER PREVIEW ── */
+.pwa-banner{
+  margin:12px 16px;padding:14px;border-radius:12px;
+  background:#22d3ee11;border:1px solid #22d3ee33;
+  display:flex;align-items:center;gap:12px;
+}
+.pwa-banner .ico{font-size:28px}
+.pwa-banner-text{flex:1}
+.pwa-banner-text h4{font-size:13px;font-weight:700;color:var(--cyan)}
+.pwa-banner-text p{font-size:11px;color:var(--muted);margin-top:2px}
+.pwa-install-btn{background:var(--cyan);color:var(--navy);border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:36px}
+
+/* ── TAG CHIP ── */
+.chip{display:inline-flex;align-items:center;background:#22d3ee15;color:var(--cyan);border:1px solid #22d3ee33;border-radius:20px;font-size:11px;font-weight:700;padding:3px 10px;margin:2px}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:calc(80px + var(--safe-bot) + 12px);left:50%;transform:translateX(-50%);
+  background:#1e3a5f;border:1px solid var(--cyan)44;color:var(--cyan);
+  border-radius:20px;padding:8px 18px;font-size:12px;font-weight:700;
+  z-index:99;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.toast.show{opacity:1}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:#ffffff20;border-radius:99px}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:#ffffff0a;margin:4px 0}
+
+/* ── INFO BOX ── */
+.info-box{margin:0 16px 16px;padding:14px;background:#0e749011;border:1px solid #0e749033;border-radius:10px;font-size:11px;color:var(--muted);line-height:1.7}
+.info-box strong{color:var(--cyan)}
+
+/* report section header */
+.rep-sec-hdr{font-size:13px;font-weight:800;color:var(--cyan);padding:16px 16px 8px;border-bottom:1px solid #0e749033;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+
+/* sign row */
+.sign-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 16px 16px}
+.sign-col label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:6px}
+.sign-line{border-bottom:1px solid #ffffff33;padding-bottom:6px;color:var(--text);font-size:13px;min-height:28px}
+
+@media print{
+  .topbar,.bottom-bar,.sec-tabs,.status-row,.photo-add,.pwa-banner{display:none!important}
+  .page{overflow:visible!important;padding-bottom:0!important}
+  body,html,#app{overflow:visible!important;height:auto!important}
+  .check-item{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="photoInput" type="file" accept="image/*" capture="environment" style="display:none"/>
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════════
+const VESSEL_TYPES = [
+  {id:"mota_agua",      label:"Mota de Água"},
+  {id:"mota_mt",        label:"Mota de Água – MT"},
+  {id:"recreio_5",      label:"Recreio Classe 5"},
+  {id:"recreio_5_mt",   label:"Recreio Cl.5 – MT"},
+  {id:"recreio_4",      label:"Recreio Classe 4"},
+  {id:"recreio_4_mt",   label:"Recreio Cl.4 – MT"},
+  {id:"aux_local",      label:"Auxiliares Locais"},
+  {id:"aux_local_mt",   label:"Auxiliares Locais – MT"},
+  {id:"aux_costeira",   label:"Auxiliares Costeira"},
+  {id:"aux_costeira_mt",label:"Auxiliares Costeira – MT"},
+  {id:"pesca_local",    label:"Pesca Local"},
+  {id:"pesca_costeira", label:"Pesca Costeira"},
+  {id:"reboc_local",    label:"Rebocadores Locais"},
+  {id:"reboc_costeiro", label:"Rebocadores Costeiros"},
+  {id:"pontao",         label:"Pontões / Batelões"},
+];
+
+const INSPECTION_TYPES = [
+  {id:"registo",    label:"Vistoria para Registo"},
+  {id:"manutencao", label:"Vistoria para Manutenção"},
+  {id:"seco",       label:"Vistoria a Seco"},
+  {id:"quente",     label:"Trabalhos a Quente"},
+];
+
+const ALL_ITEMS = {
+  insc_conj_id:        {sec:"inscricoes",label:"Conjunto Identificação (amuras ≥6 cm / matrícula)",diploma:"DL 93/2018 Art.13 · DGRM C58",vessels:["mota_agua","mota_mt","recreio_5","recreio_5_mt","aux_local","aux_local_mt","pontao","reboc_local","reboc_costeiro"]},
+  insc_popa:           {sec:"inscricoes",label:"Identificação popa ≥6 cm | Nome e PR",diploma:"DL 93/2018 Art.13",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt"]},
+  insc_popa_costado:   {sec:"inscricoes",label:"Identificação popa/costado ≥10 cm | Nome e PR (3 locais)",diploma:"DL 93/2018 Art.13 · DGRM C58",vessels:["recreio_4","recreio_4_mt"]},
+  insc_amuras_popa_aux:{sec:"inscricoes",label:"Identificação popa/amuras: Nome e PR | Conjunto Ident. (3 locais)",diploma:"DGRM C58",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","reboc_local","reboc_costeiro","pontao"]},
+  insc_costeira:       {sec:"inscricoes",label:"Identificação ≥10 cm | ID e Nome + Nome e PR/País (3 locais)",diploma:"DGRM C58",vessels:["aux_costeira","aux_costeira_mt"]},
+  insc_pesca_casco:    {sec:"inscricoes",label:"Inscrições casco: amuras (ID/Nome) e popa (Nome/País) – alturas 10/25/45 cm",diploma:"DL 199/98 Art.31 · DL 73/2020 Art.26",vessels:["pesca_local","pesca_costeira"]},
+  insc_mt_lateral:     {sec:"inscricoes",label:"Inscrições MT/EA/TÁXI/APOIO – ambos os bordos (14×6 cm, traço 2 cm)",diploma:"DL 149/2014 Art.4",vessels:["mota_mt","recreio_5_mt","recreio_4_mt","aux_local_mt","aux_costeira_mt"]},
+  insc_num_casco:      {sec:"inscricoes",label:"Número de casco",diploma:"DGRM C58",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt"]},
+
+  casco_alquebramento: {sec:"casco",label:"Estado geral – alquebramento (de través) e torção (de proa/popa)",diploma:"",vessels:"*"},
+  casco_fracturas:     {sec:"casco",label:"Fraturas e zonas de empeno (mecânico ou docagem anterior)",diploma:"",vessels:"*"},
+  casco_corrosao:      {sec:"casco",label:"Corrosão / pitting / osmose (conforme material do casco)",diploma:"",vessels:"*"},
+  casco_superestruturas:{sec:"casco",label:"Empenos e fraturas nas superestruturas e zonas de transição",diploma:"",vessels:"*"},
+  casco_estanqueidade: {sec:"casco",label:"Estanqueidade de portas, vigias, escotilhas e janelas da ponte",diploma:"",vessels:"*"},
+  casco_caixas_mar:    {sec:"casco",label:"Caixas de mar – fraturas e corrosão",diploma:"",vessels:["aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro"]},
+  casco_fixes_maquinas:{sec:"casco",label:"Fixes de máquinas de convés (gruas, guinchos) – empenos/fraturas",diploma:"",vessels:["aux_costeira","aux_costeira_mt","pesca_costeira","reboc_local","reboc_costeiro"]},
+
+  motor_principal:     {sec:"motores",label:"Motor principal – estado geral de funcionamento",diploma:"",vessels:"*"},
+  motor_secundario:    {sec:"motores",label:"Motor secundário (se aplicável)",diploma:"",vessels:["recreio_4","recreio_4_mt","aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro"]},
+  motor_leme_governo:  {sec:"motores",label:"Leme / coluna / sistema de governo",diploma:"",vessels:"*"},
+  motor_combustivel:   {sec:"motores",label:"Depósito de combustível, tubagem e bomba de alimentação",diploma:"",vessels:"*"},
+  motor_circ_agua:     {sec:"motores",label:"Circuito de refrigeração (água)",diploma:"",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro"]},
+  motor_disp_paragem:  {sec:"motores",label:"Dispositivo de paragem automático – em boas condições",diploma:"Portaria 1464/2002",vessels:["mota_agua","mota_mt"]},
+
+  comms_vhf:           {sec:"comms",label:"VHF c/ DSC canal 70 – licença de estação",diploma:"Portaria 980/98 · DL 93/2018 Art.22",vessels:["recreio_4","recreio_4_mt","aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro","pontao"]},
+  comms_vhf_portatil:  {sec:"comms",label:"VHF portátil",diploma:"Portaria 980/98 Anx.3",vessels:["aux_costeira","aux_costeira_mt","pesca_costeira","reboc_costeiro"]},
+  comms_epirb:         {sec:"comms",label:"Radiobaliza EPIRB / PLB",diploma:"DL 111/2008 Cap.8",vessels:["pesca_local","pesca_costeira","aux_costeira","aux_costeira_mt"]},
+  comms_gps:           {sec:"comms",label:"GPS (embarcações ano >1998, Cpp ≥12 m)",diploma:"Portaria 980/98 Anx.4 · DL 111/2008 R.3",vessels:["pesca_costeira","aux_costeira","aux_costeira_mt","reboc_costeiro"]},
+  comms_radar:         {sec:"comms",label:"Radar 6 escalas | Azimute 2,5 | Discriminação 0,50 NM",diploma:"Portaria 980/98 Anx.4",vessels:["aux_costeira","aux_costeira_mt","pesca_costeira","reboc_costeiro"]},
+  comms_sonda:         {sec:"comms",label:"Sonda",diploma:"DL 111/2008 R.4 cap.9",vessels:["pesca_costeira"]},
+  comms_agulha_recreio4:{sec:"comms",label:"Agulha magnética utilizada como agulha de governo",diploma:"Portaria 1464/2002 P 6.1.1",vessels:["recreio_4","recreio_4_mt","mota_agua","mota_mt","recreio_5","recreio_5_mt"]},
+  comms_marcacoes_azimutais:{sec:"comms",label:"Equipamento de marcações azimutais – diurno e noturno",diploma:"Portaria 1464/2002 P 6.1.3",vessels:["recreio_4","recreio_4_mt"]},
+  comms_energia_reserva:{sec:"comms",label:"Fonte de energia de reserva elétrica (emb. >15 m)",diploma:"Portaria 1464/2002 P 5.4.1",vessels:["recreio_4","recreio_4_mt"]},
+  comms_cartas:        {sec:"comms",label:"Cartas e publicações náuticas – adequadas e atualizadas",diploma:"Portaria 1464/2002 P 6.2",vessels:["recreio_4","recreio_4_mt","aux_costeira","aux_costeira_mt","pesca_costeira","reboc_local","reboc_costeiro"]},
+  comms_bussola_pesca: {sec:"comms",label:"Bússola / agulha magnética Ø>6 cm | Certificado desvio ≤ ±5°",diploma:"DL 103/2004 Art.7",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro","pontao"]},
+  comms_pub_nauticas:  {sec:"comms",label:"Publicações náuticas: cartas, roteiros, lista faróis, tabela marés, código sinais",diploma:"DL 111/2008 R.5 cap.9",vessels:["aux_costeira","aux_costeira_mt","reboc_local","reboc_costeiro"]},
+  comms_binoculos:     {sec:"comms",label:"Binóculos, termómetro, barómetro",diploma:"DL 199/98 Art.66",vessels:["pesca_costeira"]},
+
+  salv_coletes_adulto: {sec:"salvacao",label:"Coletes salvação adulto ≥100N – igual nº pessoas embarcadas",diploma:"Portaria 1464/2002 P 1.2.2 · DGRM C28",vessels:["mota_agua","recreio_5","recreio_4"]},
+  salv_coletes_adulto_150N:{sec:"salvacao",label:"Coletes salvação adulto ≥150N certificados | Nome e PR",diploma:"Portaria 1464/2002 P 1.2.2 · DL 9/2011 art.42",vessels:["mota_mt","recreio_5_mt","recreio_4_mt","aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro","pontao"]},
+  salv_coletes_crianca:{sec:"salvacao",label:"Coletes criança ≥66,7N | +10% nº embarcados",diploma:"DL 149/2014 Art.7 P2",vessels:["mota_mt","recreio_5_mt","recreio_4_mt","aux_local_mt","aux_costeira_mt"]},
+  salv_boia_retenida:  {sec:"salvacao",label:"Boia circular c/ retenida flutuante 30 m | Nome e PR",diploma:"DL 191/98 Anx.1 Art.72 · Portaria 1464/2002 P 1.2.1",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt"]},
+  salv_boia_retenida_pesca:{sec:"salvacao",label:"Boia circular Ø40–80 cm c/ retenida 30 m | Nome e PR",diploma:"DL 191/98 Art.70 · DL 9/2011 art.42",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","pontao","reboc_local","reboc_costeiro"]},
+  salv_boia_luminoso:  {sec:"salvacao",label:"Boia circular c/ sinal luminoso (navegação noturna / convés fechado)",diploma:"DL 9/2011 art.42",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","pontao","reboc_local","reboc_costeiro"]},
+  salv_jangada_recreio:{sec:"salvacao",label:"Jangada pneumática (se não existir EA ou balsa insuflável)",diploma:"Portaria 1464/2002 P 1.1.1/1.1.2",vessels:["recreio_4","recreio_4_mt"]},
+  salv_jangada_aux:    {sec:"salvacao",label:"Jangada SOLAS ou pneumática simplificada – capacidade total",diploma:"DL 191/98 Art.41 · DL 9/2011 art.36",vessels:["aux_local","aux_local_mt","pesca_local","pontao","reboc_local"]},
+  salv_jangada_costeira:{sec:"salvacao",label:"Jangada SOLAS – pacote emergência A ou B (lotação ≥ nº embarcados)",diploma:"DL 9/2011 art.17 · DL 191/98 Art.64",vessels:["aux_costeira","aux_costeira_mt","pesca_costeira","reboc_costeiro"]},
+  salv_libertador:     {sec:"salvacao",label:"Libertador automático jangadas – data validade, nº série e tipo",diploma:"DL 9/2011 art.115",vessels:["aux_costeira","aux_costeira_mt","pesca_costeira","reboc_costeiro"]},
+  salv_fatos_imersao:  {sec:"salvacao",label:"Fatos de imersão hipotérmicos (3 unid.; dispensado 1Jul–30Set)",diploma:"DL 9/2011 art.16",vessels:["aux_costeira","aux_costeira_mt"]},
+  salv_emb_socorro:    {sec:"salvacao",label:"Embarcação de socorro (dispensada <24 m se cumprir requisitos art.50)",diploma:"DL 9/2011 art.15",vessels:["aux_costeira","aux_costeira_mt"]},
+  salv_lanca_cabos:    {sec:"salvacao",label:"Aparelho lança-cabos",diploma:"DL 9/2011 art.35",vessels:["reboc_local","reboc_costeiro"]},
+  salv_proc_emergencia:{sec:"salvacao",label:"Procedimentos de emergência (informados aos passageiros)",diploma:"DL 149/2014 Art.11 P 2.a",vessels:["mota_mt","recreio_5_mt","recreio_4_mt","aux_local_mt","aux_costeira_mt"]},
+  salv_plano_seguranca:{sec:"salvacao",label:"Plano de segurança afixado e acessível",diploma:"DL 9/2011 art.9",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_costeira","pontao"]},
+
+  esgoto_manual:       {sec:"esgoto",label:"Bomba esgoto manual",diploma:"Portaria 1464/2002 P 2.1",vessels:["recreio_5","recreio_5_mt","mota_agua","mota_mt","pontao"]},
+  esgoto_manual_pesca: {sec:"esgoto",label:"Bomba esgoto manual (boca aberta Cpp <9 m)",diploma:"DL 199/98 Art.30",vessels:["aux_local","aux_local_mt","pesca_local"]},
+  esgoto_2bombas:      {sec:"esgoto",label:"2 bombas de esgoto (1 mecânica acoplada + 1 elétrica/manual)",diploma:"Portaria 1464/2002 P 2.1 · DL 111/2008 R.27",vessels:["recreio_4","recreio_4_mt","aux_costeira","aux_costeira_mt","pesca_costeira","reboc_local","reboc_costeiro"]},
+  esgoto_vertedouro:   {sec:"esgoto",label:"Vertedouro (emb. ≤5 m)",diploma:"Portaria 1464/2002 P 2.2",vessels:["mota_agua","mota_mt","recreio_5","recreio_5_mt"]},
+  esgoto_vertedouro_cpp:{sec:"esgoto",label:"Vertedouro (Cpp <12 m)",diploma:"DL 199/98 Art.66",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","pontao"]},
+
+  ext_1kg_mfb:         {sec:"incendios",label:"Extintor pó químico 1 kg (motor fora de borda)",diploma:"Portaria 1464/2002 P 3.2",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt"]},
+  ext_2kg_salao:       {sec:"incendios",label:"Extintor pó químico 2 kg – salão e cozinha",diploma:"Portaria 1464/2002 P 3.1",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt"]},
+  ext_pesca_boca:      {sec:"incendios",label:"Extintor pó químico 2 kg (boca aberta)",diploma:"DL 111/2008 R.15 · DL 199/98 Art.51",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pontao","reboc_local"]},
+  ext_pesca_cff9:      {sec:"incendios",label:"Extintores: 1×2 kg + 1×4 kg (Cff <9 m) | 1×2 kg + 2×4 kg (Cff >9 m)",diploma:"DL 111/2008 R.15 · DL 199/98 Art.51",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","pontao","reboc_local","reboc_costeiro"]},
+  ext_costeira_grande: {sec:"incendios",label:"Extintores: 5× ≥4,5 kg (Cff >12 m e <24 m)",diploma:"DL 111/2008 R.14/15 cap.5",vessels:["pesca_costeira"]},
+  ext_reboc_casa_maquinas:{sec:"incendios",label:"Extintor casa do leme | cozinha | alojamento | 2×4,5 kg casa máquinas",diploma:"DL 111/2008 R.15",vessels:["reboc_local","reboc_costeiro"]},
+
+  sinais_fachos:       {sec:"sinais",label:"Fachos de mão c/ data de validade (fora barras/portos)",diploma:"Portaria 1464/2002 P 1.3",vessels:["mota_agua","mota_mt","recreio_5","recreio_5_mt"]},
+  sinais_fachos_2:     {sec:"sinais",label:"Fachos de mão (2) – data de validade inscrita",diploma:"DL 9/2011 art.43",vessels:["recreio_4","recreio_4_mt","aux_local","aux_local_mt","pesca_local","pontao"]},
+  sinais_fachos_3:     {sec:"sinais",label:"Fachos de mão (3) – data de validade inscrita",diploma:"DL 9/2011 art.38 · DL 191/98 Art.67",vessels:["aux_costeira","aux_costeira_mt","pesca_costeira","reboc_local"]},
+  sinais_fachos_6:     {sec:"sinais",label:"Fachos de mão (6) – data de validade inscrita",diploma:"DL 9/2011 art.34",vessels:["reboc_costeiro"]},
+  sinais_paraquedas_2: {sec:"sinais",label:"Sinais de para-quedas (2) – data de validade",diploma:"Portaria 1464/2002 P 1.3 · DL 9/2011 art.43",vessels:["recreio_4","recreio_4_mt","aux_local","aux_local_mt","pesca_local","pontao","reboc_local"]},
+  sinais_paraquedas_3: {sec:"sinais",label:"Sinais de para-quedas (3) – data de validade",diploma:"DL 9/2011 art.34 · DL 191/98 Art.67",vessels:["reboc_costeiro","pesca_costeira"]},
+  sinais_paraquedas_6: {sec:"sinais",label:"Sinais de para-quedas (6) – validade (emb. <3 NM costa: 3)",diploma:"DL 9/2011 art.52",vessels:["aux_costeira","aux_costeira_mt"]},
+  sinais_fumigenos:    {sec:"sinais",label:"Sinais fumígenos (1) – data de validade",diploma:"Portaria 1464/2002 P 1.3",vessels:["recreio_4","recreio_4_mt"]},
+
+  pal_bandeira:        {sec:"palamenta",label:"Bandeira nacional",diploma:"DL 93/2018 Art.14 · DL 265/72 RGC Art.120",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt","aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro","pontao"]},
+  pal_buzina:          {sec:"palamenta",label:"Sinalização sonora – buzina ou sino",diploma:"Portaria 1464/2002 P 6.4 · RIEAM R.35",vessels:"*"},
+  pal_cabos:           {sec:"palamenta",label:"Cabos para amarração e reboque – adequados",diploma:"Portaria 1464/2002 P 6.6 · DL 111/2008 R.18",vessels:"*"},
+  pal_ferro:           {sec:"palamenta",label:"Ferro(s) de fundear – adequado às dimensões da embarcação",diploma:"Portaria 1464/2002 P 6.5 · DL 199/98 Art.65",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt","aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro","pontao"]},
+  pal_lanterna:        {sec:"palamenta",label:"Lanterna estanque (1) + pilhas de reserva",diploma:"Portaria 1464/2002 P 6.7 · DL 111/2008 R.6",vessels:"*"},
+  pal_luzes_nav:       {sec:"palamenta",label:"Luzes de navegação (RIEAM) + lâmpadas sobressalentes em recipiente estanque",diploma:"RIEAM · DL 93/2018 Art.30",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt","aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro","pontao"]},
+  pal_farois_pesca:    {sec:"palamenta",label:"Faróis de bordo, presença, pesca e navio desgovernado | Balões e cestos",diploma:"DL 199/98 Arts.62 e 66 · RIEAM",vessels:["pesca_local","pesca_costeira"]},
+  pal_navalha:         {sec:"palamenta",label:"Navalha de ponta redonda",diploma:"Portaria 1464/2002 P 6.7",vessels:["mota_agua","mota_mt","recreio_5","recreio_5_mt","recreio_4","recreio_4_mt"]},
+  pal_refletor_radar:  {sec:"palamenta",label:"Refletor de radar (casco não metálico – mastro mais elevado)",diploma:"Portaria 1464/2002 P 6.3 · DL 199/98 Art.61",vessels:["recreio_4","recreio_4_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro"]},
+  pal_escada:          {sec:"palamenta",label:"Escada de acesso ao plano de água (<0,5 m acima do bordo)",diploma:"Portaria 1464/2002 P 2.3",vessels:["recreio_5","recreio_5_mt","recreio_4","recreio_4_mt"]},
+  pal_espelho:         {sec:"palamenta",label:"Espelho heliográfico – sinalização diurno",diploma:"Portaria 1464/2002 P 6.7",vessels:["recreio_4","recreio_4_mt"]},
+  pal_farmacia_A:      {sec:"palamenta",label:"Farmácia de bordo – Tabela A (pensos, ligadura)",diploma:"Portaria 1464/2002 P 7",vessels:["mota_agua","mota_mt","recreio_5","recreio_5_mt"]},
+  pal_farmacia_B:      {sec:"palamenta",label:"Farmácia de bordo – Tabela B (completa)",diploma:"Portaria 1464/2002 P 7",vessels:["recreio_4","recreio_4_mt"]},
+  pal_farmacia_geral:  {sec:"palamenta",label:"Farmácia de bordo – conforme Portaria 214-A/2021",diploma:"Portaria 214-A/2021",vessels:["aux_local","aux_local_mt","aux_costeira","aux_costeira_mt","pesca_local","pesca_costeira","reboc_local","reboc_costeiro","pontao"]},
+  pal_croque:          {sec:"palamenta",label:"Croque",diploma:"DL 199/98 Art.66",vessels:["pesca_local","pesca_costeira"]},
+  pal_tabela_mareas:   {sec:"palamenta",label:"Tabela de marés",diploma:"DL 199/98 Art.66",vessels:["pesca_local"]},
+};
+
+const SECTION_META = {
+  inscricoes:{icon:"🏷️",title:"Inscrições"},
+  casco:     {icon:"⚓", title:"Casco"},
+  motores:   {icon:"⚙️",title:"Motores"},
+  comms:     {icon:"📡",title:"Comms"},
+  salvacao:  {icon:"🛟",title:"Salvação"},
+  esgoto:    {icon:"💧",title:"Esgoto"},
+  incendios: {icon:"🧯",title:"Incêndios"},
+  sinais:    {icon:"🔦",title:"Sinais"},
+  palamenta: {icon:"🧭",title:"Palamenta"},
+};
+
+// ════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════
+let S = {
+  step: "home",   // home | form | checklist | report
+  vesselType: "",
+  inspType: "",
+  vessel: {conjunto:"",capitania:"",comp_ff:"",comp_pp:"",lotacao_seg:"",lotacao_max:"",
+           arqueacao:"",material:"",marca:"",modelo:"",motor_marca:"",motor_nr:"",
+           motor_kw:"",proprietario:"",vistoriador:"",local:""},
+  checks: {},     // id -> {status:"ok"|"nc"|"na", obs:"", photos:[dataurl]}
+  navSec: "",
+  photoTarget: null,
+  deferredPrompt: null,
+};
+
+function getItemsForVessel(vid){
+  return Object.entries(ALL_ITEMS)
+    .filter(([,it])=> it.vessels==="*" || it.vessels.includes(vid))
+    .map(([id,it])=>({id,...it}));
+}
+function getSections(vid){
+  const items = getItemsForVessel(vid);
+  const res={};
+  Object.keys(SECTION_META).forEach(k=>{
+    const si = items.filter(i=>i.sec===k);
+    if(si.length) res[k]={...SECTION_META[k],items:si};
+  });
+  return res;
+}
+
+// ════════════════════════════════════════════════════════════════
+// RENDER ENGINE
+// ════════════════════════════════════════════════════════════════
+function render(){
+  const app = document.getElementById("app");
+  const pages = {home:renderHome, form:renderForm, checklist:renderChecklist, report:renderReport};
+  app.innerHTML = (pages[S.step]||renderHome)();
+  bindEvents();
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+// ── HOME ─────────────────────────────────────────────────────────
+function renderHome(){
+  return `
+  <div class="page" style="padding-bottom:calc(90px + var(--safe-bot))">
+    <div class="hero">
+      <div class="hero-anchor">⚓</div>
+      <div class="hero-badge">Ministério da Defesa Nacional · <span>Autoridade Marítima Nacional</span></div>
+      <h1>Sistema de Vistorias<br><span>a Embarcações</span></h1>
+      <p>Checklists adaptadas por tipo de embarcação. Documente com fotos e gere o Termo de Vistoria automaticamente.</p>
+    </div>
+    <div id="pwa-install-area"></div>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="ico">🚢</div><h3>15 Tipos de Embarcação</h3><p>Recreio, Pesca, Auxiliares, Rebocadores e Pontões</p></div>
+      <div class="feature-card"><div class="ico">✅</div><h3>Checklist Adaptada</h3><p>Itens conforme o tipo de embarcação e legislação em vigor</p></div>
+      <div class="feature-card"><div class="ico">📷</div><h3>Fotos por Item</h3><p>Documente anomalias com imagem diretamente da câmara</p></div>
+      <div class="feature-card"><div class="ico">📄</div><h3>Termo de Vistoria</h3><p>Relatório oficial pronto a imprimir</p></div>
+    </div>
+    <div class="info-box">
+      <strong>Diplomas legais:</strong> DL 93/2018 · DL 149/2014 · DL 9/2011 · DL 111/2008 · DL 199/98 · Portaria 1464/2002 · Portaria 980/98 · DL 103/2004 · DL 73/2020 · Portaria 214-A/2021
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn btn-cyan" id="btn-start">▶ Iniciar Nova Vistoria</button>
+  </div>`;
+}
+
+// ── FORM ─────────────────────────────────────────────────────────
+function renderForm(){
+  const secs = S.vesselType ? getSections(S.vesselType) : {};
+  const itemCount = Object.values(secs).flatMap(s=>s.items).length;
+  const secCount = Object.keys(secs).length;
+
+  const vtBtns = VESSEL_TYPES.map(v=>`
+    <button class="vtype-btn${S.vesselType===v.id?" selected":""}" data-vt="${v.id}">${v.label}</button>
+  `).join("");
+
+  const itBtns = INSPECTION_TYPES.map(v=>`
+    <button class="itype-btn${S.inspType===v.id?" selected":""}" data-it="${v.id}">${v.label}</button>
+  `).join("");
+
+  const F = S.vessel;
+  const ready = S.vesselType && S.inspType;
+
+  return `
+  <div class="page">
+    <div class="sec-hdr">Tipo de Embarcação</div>
+    <div class="vtype-grid">${vtBtns}</div>
+    ${S.vesselType?`<div style="margin:8px 16px 0;padding:10px 14px;background:#22d3ee11;border:1px solid #22d3ee33;border-radius:8px;font-size:12px;color:var(--cyan)">✓ <strong>${itemCount} itens</strong> em <strong>${secCount} secções</strong> para este tipo de embarcação</div>`:""}
+    
+    <div class="sec-hdr" style="margin-top:8px">Tipo de Vistoria</div>
+    <div class="itype-list">${itBtns}</div>
+
+    <div class="sec-hdr" style="margin-top:8px">Identificação da Embarcação</div>
+    <div class="fld-group">
+      <div class="fld-row">
+        <div class="fld"><label>Conjunto ID</label><input type="text" data-fld="conjunto" value="${F.conjunto}" placeholder="ex: PT-0001-L"/></div>
+        <div class="fld"><label>Capitania</label><input type="text" data-fld="capitania" value="${F.capitania}" placeholder="ex: Lisboa"/></div>
+      </div>
+      <div class="fld-row">
+        <div class="fld"><label>Comp. F/F (m)</label><input type="number" inputmode="decimal" data-fld="comp_ff" value="${F.comp_ff}"/></div>
+        <div class="fld"><label>Comp. PP (m)</label><input type="number" inputmode="decimal" data-fld="comp_pp" value="${F.comp_pp}"/></div>
+      </div>
+      <div class="fld-row">
+        <div class="fld"><label>Lotação Seg.</label><input type="number" inputmode="numeric" data-fld="lotacao_seg" value="${F.lotacao_seg}"/></div>
+        <div class="fld"><label>Lotação Máx.</label><input type="number" inputmode="numeric" data-fld="lotacao_max" value="${F.lotacao_max}"/></div>
+      </div>
+      <div class="fld-row">
+        <div class="fld"><label>Arqueação (TAB)</label><input type="text" data-fld="arqueacao" value="${F.arqueacao}"/></div>
+        <div class="fld"><label>Material Casco</label><input type="text" data-fld="material" value="${F.material}" placeholder="Fibra/Aço/Madeira"/></div>
+      </div>
+      <div class="fld-row">
+        <div class="fld"><label>Marca</label><input type="text" data-fld="marca" value="${F.marca}"/></div>
+        <div class="fld"><label>Modelo</label><input type="text" data-fld="modelo" value="${F.modelo}"/></div>
+      </div>
+      <div class="fld-row">
+        <div class="fld"><label>Motor – Marca</label><input type="text" data-fld="motor_marca" value="${F.motor_marca}"/></div>
+        <div class="fld"><label>Motor – Nº Série</label><input type="text" data-fld="motor_nr" value="${F.motor_nr}"/></div>
+      </div>
+      <div class="fld-row">
+        <div class="fld"><label>Potência (kW)</label><input type="number" inputmode="numeric" data-fld="motor_kw" value="${F.motor_kw}"/></div>
+        <div class="fld"><label>Proprietário</label><input type="text" data-fld="proprietario" value="${F.proprietario}"/></div>
+      </div>
+    </div>
+    <div class="sec-hdr" style="margin-top:8px">Dados da Vistoria</div>
+    <div class="fld-group">
+      <div class="fld-row">
+        <div class="fld"><label>Vistoriador</label><input type="text" data-fld="vistoriador" value="${F.vistoriador}"/></div>
+        <div class="fld"><label>Local</label><input type="text" data-fld="local" value="${F.local}"/></div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn btn-ghost" id="btn-back">← Voltar</button>
+    <button class="btn btn-cyan${ready?"":" disabled"}" id="btn-next" ${ready?"":"disabled"} style="${ready?"":"opacity:.4;cursor:not-allowed"}">Iniciar Checklist →</button>
+  </div>`;
+}
+
+// ── CHECKLIST ─────────────────────────────────────────────────────
+function renderChecklist(){
+  const secs = getSections(S.vesselType);
+  const secKeys = Object.keys(secs);
+  if(!S.navSec || !secs[S.navSec]) S.navSec = secKeys[0];
+  const curSec = secs[S.navSec];
+  const allItems = secKeys.flatMap(k=>secs[k].items);
+  const done = allItems.filter(i=>S.checks[i.id]?.status).length;
+  const nc = allItems.filter(i=>S.checks[i.id]?.status==="nc").length;
+  const pct = allItems.length ? Math.round(done/allItems.length*100) : 0;
+  const progColor = pct===100?"var(--lime)":pct>=60?"var(--gold)":"var(--cyan)";
+
+  const tabs = secKeys.map(k=>{
+    const s=secs[k];
+    const sdone=s.items.filter(i=>S.checks[i.id]?.status).length;
+    const snc=s.items.filter(i=>S.checks[i.id]?.status==="nc").length;
+    const sall=s.items.length;
+    let dot="";
+    if(snc>0) dot=`<span class="nc-dot"></span>`;
+    else if(sdone===sall && sall>0) dot=`<span class="ok-dot"></span>`;
+    return `<button class="sec-tab${S.navSec===k?" active":""}" data-sec="${k}">${s.icon} ${s.title}${dot}</button>`;
+  }).join("");
+
+  const items = curSec.items.map(item=>{
+    const c = S.checks[item.id]||{};
+    const statusClass = c.status||"";
+    const photos = (c.photos||[]).map((p,i)=>`
+      <div class="photo-thumb">
+        <img src="${p}" loading="lazy"/>
+        <button class="photo-del" data-del-photo="${item.id}" data-idx="${i}">✕</button>
+      </div>`).join("");
+    return `
+    <div class="check-item${statusClass?" "+statusClass:""}">
+      <div class="check-item-label">${item.label}</div>
+      ${item.diploma?`<div class="check-item-diploma">📋 ${item.diploma}</div>`:""}
+      <div class="status-row">
+        <button class="status-btn${c.status==="ok"?" ok":""}" data-status="${item.id}" data-val="ok">✓ Conforme</button>
+        <button class="status-btn${c.status==="nc"?" nc":""}" data-status="${item.id}" data-val="nc">✗ Não Conf.</button>
+        <button class="status-btn${c.status==="na"?" na":""}" data-status="${item.id}" data-val="na">N/A</button>
+      </div>
+      <input class="obs-input" data-obs="${item.id}" placeholder="Observações…" value="${(c.obs||"").replace(/"/g,"&quot;")}"/>
+      <div class="photos-row">
+        ${photos}
+        <button class="photo-add" data-addphoto="${item.id}">📷 Foto</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  const curIdx = secKeys.indexOf(S.navSec);
+  const prevSec = curIdx>0?secKeys[curIdx-1]:null;
+  const nextSec = curIdx<secKeys.length-1?secKeys[curIdx+1]:null;
+
+  return `
+  <div style="flex-shrink:0;padding:12px 16px 8px;background:var(--deep);border-bottom:1px solid #ffffff0a">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px">
+      <span>${done}/${allItems.length} verificados</span>
+      <span style="color:var(--red)">${nc} não conformidades</span>
+    </div>
+    <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${pct}%;background:${progColor}"></div></div>
+  </div>
+  <div class="sec-tabs">${tabs}</div>
+  <div class="page" style="padding-top:0">
+    <div style="padding:12px 16px 4px;display:flex;justify-content:space-between;align-items:center">
+      <h2 style="font-size:16px;font-weight:800;color:var(--white)">${curSec.icon} ${curSec.title}</h2>
+      <span style="font-size:11px;color:var(--muted);background:var(--deep);border:1px solid #ffffff15;padding:3px 8px;border-radius:20px">${curSec.items.length} itens</span>
+    </div>
+    ${items}
+    <div style="height:8px"></div>
+  </div>
+  <div class="bottom-bar">
+    ${prevSec?`<button class="btn btn-slate" data-sec="${prevSec}">← Ant.</button>`:`<button class="btn btn-ghost" id="btn-back">← Dados</button>`}
+    ${nextSec
+      ?`<button class="btn btn-teal" data-sec="${nextSec}">Próx. →</button>`
+      :`<button class="btn btn-cyan" id="btn-report">📄 Relatório</button>`}
+  </div>`;
+}
+
+// ── REPORT ───────────────────────────────────────────────────────
+function renderReport(){
+  const secs = getSections(S.vesselType);
+  const secKeys = Object.keys(secs);
+  const allItems = secKeys.flatMap(k=>secs[k].items);
+  const done = allItems.filter(i=>S.checks[i.id]?.status);
+  const nc = allItems.filter(i=>S.checks[i.id]?.status==="nc");
+  const passed = allItems.filter(i=>S.checks[i.id]?.status==="ok").length;
+  const naCount = allItems.filter(i=>S.checks[i.id]?.status==="na").length;
+  const pct = allItems.length ? Math.round(done.length/allItems.length*100) : 0;
+  const vtLabel = VESSEL_TYPES.find(v=>v.id===S.vesselType)?.label||S.vesselType;
+  const itLabel = INSPECTION_TYPES.find(t=>t.id===S.inspType)?.label||S.inspType;
+  const F = S.vessel;
+  const today = new Date().toLocaleDateString("pt-PT",{day:"2-digit",month:"long",year:"numeric"});
+
+  const statusBadge = (st)=>{
+    if(st==="ok") return `<span class="rep-badge" style="background:#84cc1622;color:var(--lime);border:1px solid #84cc1644">✓</span>`;
+    if(st==="nc") return `<span class="rep-badge" style="background:#ef444422;color:var(--red);border:1px solid #ef444444">✗</span>`;
+    return `<span class="rep-badge" style="background:#94a3b822;color:var(--muted);border:1px solid #94a3b844">N/A</span>`;
+  };
+
+  const secHtml = secKeys.map(k=>{
+    const sec = secs[k];
+    const checked = sec.items.filter(i=>S.checks[i.id]?.status);
+    if(!checked.length) return "";
+    const itemsHtml = checked.map(item=>{
+      const c = S.checks[item.id]||{};
+      const photos = (c.photos||[]).map(p=>`<img src="${p}" style="width:70px;height:52px;object-fit:cover;border-radius:6px;border:1px solid #ffffff15;flex-shrink:0"/>`).join("");
+      return `<div class="rep-item ${c.status||""}">
+        <div class="rep-item-body">
+          <div class="rep-item-label">${item.label}</div>
+          ${item.diploma?`<div class="rep-item-diploma">${item.diploma}</div>`:""}
+          ${c.obs?`<div class="rep-item-obs">Obs: ${c.obs}</div>`:""}
+          ${photos?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${photos}</div>`:""}
+        </div>
+        ${statusBadge(c.status)}
+      </div>`;
+    }).join("");
+    return `<div class="rep-sec-hdr">${sec.icon} ${sec.title}</div>${itemsHtml}`;
+  }).join("");
+
+  return `
+  <div class="page">
+    <div class="card" style="margin:16px 16px 10px">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin-bottom:6px">Autoridade Marítima Nacional</div>
+      <div style="font-size:18px;font-weight:900;color:var(--white)">${itLabel}</div>
+      <div style="color:var(--cyan);font-size:13px;margin-top:3px">${vtLabel}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+        ${F.conjunto?`<span class="chip">🆔 ${F.conjunto}</span>`:""}
+        ${F.capitania?`<span class="chip">⚓ ${F.capitania}</span>`:""}
+        ${F.proprietario?`<span class="chip">👤 ${F.proprietario}</span>`:""}
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box" style="border:1px solid #22d3ee22"><div class="stat-n" style="color:var(--cyan)">${allItems.length}</div><div class="stat-l">Total</div></div>
+      <div class="stat-box" style="border:1px solid #84cc1622"><div class="stat-n" style="color:var(--lime)">${passed}</div><div class="stat-l">Conformes</div></div>
+      <div class="stat-box" style="border:1px solid ${nc.length>0?"#ef444422":"#94a3b822"}"><div class="stat-n" style="color:${nc.length>0?"var(--red)":"var(--muted)"}">${nc.length}</div><div class="stat-l">Não Conf.</div></div>
+      <div class="stat-box" style="border:1px solid #94a3b822"><div class="stat-n" style="color:var(--muted)">${naCount}</div><div class="stat-l">N/A</div></div>
+    </div>
+
+    <div class="verdict ${nc.length===0?"pass":"fail"}" style="margin-top:10px">
+      ${nc.length===0?"✓ Apresentou condições – emissão de certificado de navegabilidade":`⚠ ${nc.length} não conformidade${nc.length!==1?"s":""} – regularização obrigatória`}
+    </div>
+
+    ${secHtml}
+
+    <div class="card" style="margin:8px 16px 16px">
+      <div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:16px">
+        A embarcação <strong style="color:var(--white)">${F.conjunto||"—"}</strong> foi vistoriada em ${today}.
+        Inspecionados <strong style="color:var(--cyan)">${done.length}</strong>/${allItems.length} itens (${pct}%).
+      </div>
+      <div class="sign-row">
+        <div><label>Local e Data</label><div class="sign-line">${F.local||"___________"}, ${today}</div></div>
+        <div><label>O Perito</label><div class="sign-line">${F.vistoriador||"___________"}</div></div>
+      </div>
+      <div style="margin-top:14px;font-size:10px;color:var(--muted);line-height:1.7">
+        <strong style="color:var(--cyan)">Diplomas:</strong> DL 73/2020 · Portaria 214-A/2021 · DL 93/2018 · DL 149/2014 · DL 9/2011 · DL 111/2008 · DL 103/2004 · Portaria 1464/2002 · DL 199/98 · Portaria 980/98 · RIEAM-72
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn btn-ghost" id="btn-back">← Checklist</button>
+    <button class="btn btn-gold" id="btn-print">🖨️ Imprimir</button>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════════
+// TOPBAR
+// ════════════════════════════════════════════════════════════════
+function renderTopbar(){
+  const titles = {
+    home:      {t:"Vistorias AMN",           s:"Autoridade Marítima Nacional"},
+    form:      {t:"Dados da Vistoria",        s:"Selecione o tipo de embarcação"},
+    checklist: {t:"Checklist",               s:VESSEL_TYPES.find(v=>v.id===S.vesselType)?.label||""},
+    report:    {t:"Termo de Vistoria",        s:new Date().toLocaleDateString("pt-PT",{day:"2-digit",month:"short",year:"numeric"})},
+  };
+  const {t,s} = titles[S.step]||titles.home;
+  const bar = document.getElementById("topbar");
+  if(!bar) return;
+  bar.innerHTML = `
+    <button class="topbar-back" id="topbar-back">${S.step==="home"?"⚓":"←"}</button>
+    <div class="topbar-title"><h1>${t}</h1><p>${s}</p></div>
+    ${S.step==="report"?`<button class="btn btn-gold" id="btn-print2" style="padding:8px 12px;font-size:12px;min-height:36px">🖨️</button>`:""}
+  `;
+}
+
+// ════════════════════════════════════════════════════════════════
+// BIND EVENTS
+// ════════════════════════════════════════════════════════════════
+function bindEvents(){
+  const app = document.getElementById("app");
+
+  // vessel type
+  app.querySelectorAll("[data-vt]").forEach(b=>{
+    b.onclick = ()=>{
+      S.vesselType = b.dataset.vt;
+      S.checks = {};
+      const secs = Object.keys(getSections(S.vesselType));
+      S.navSec = secs[0]||"";
+      render(); renderTopbar();
+    };
+  });
+
+  // inspection type
+  app.querySelectorAll("[data-it]").forEach(b=>{
+    b.onclick = ()=>{ S.inspType = b.dataset.it; render(); };
+  });
+
+  // form fields
+  app.querySelectorAll("[data-fld]").forEach(inp=>{
+    inp.oninput = ()=>{ S.vessel[inp.dataset.fld] = inp.value; };
+    inp.onblur = ()=>{ S.vessel[inp.dataset.fld] = inp.value; };
+  });
+
+  // nav buttons
+  const btnStart = document.getElementById("btn-start");
+  if(btnStart) btnStart.onclick = ()=>{ S.step="form"; render(); renderTopbar(); };
+
+  const btnBack = document.getElementById("btn-back");
+  if(btnBack) btnBack.onclick = ()=>{
+    if(S.step==="form") S.step="home";
+    else if(S.step==="checklist") S.step="form";
+    else if(S.step==="report") S.step="checklist";
+    render(); renderTopbar();
+  };
+
+  const btnNext = document.getElementById("btn-next");
+  if(btnNext) btnNext.onclick = ()=>{
+    if(S.vesselType && S.inspType){ S.step="checklist"; render(); renderTopbar(); }
+    else showToast("Selecione tipo de embarcação e vistoria");
+  };
+
+  const btnReport = document.getElementById("btn-report");
+  if(btnReport) btnReport.onclick = ()=>{ S.step="report"; render(); renderTopbar(); };
+
+  const btnPrint = document.getElementById("btn-print");
+  if(btnPrint) btnPrint.onclick = ()=>window.print();
+  const btnPrint2 = document.getElementById("btn-print2");
+  if(btnPrint2) btnPrint2.onclick = ()=>window.print();
+
+  // section tabs + nav
+  app.querySelectorAll("[data-sec]").forEach(b=>{
+    b.onclick = ()=>{ S.navSec = b.dataset.sec; render(); };
+  });
+
+  // status buttons
+  app.querySelectorAll("[data-status]").forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.status, val = b.dataset.val;
+      if(!S.checks[id]) S.checks[id]={};
+      S.checks[id].status = S.checks[id].status===val ? undefined : val;
+      // re-render only this item to avoid losing obs focus
+      render();
+    };
+  });
+
+  // obs inputs
+  app.querySelectorAll("[data-obs]").forEach(inp=>{
+    inp.oninput = ()=>{
+      const id = inp.dataset.obs;
+      if(!S.checks[id]) S.checks[id]={};
+      S.checks[id].obs = inp.value;
+    };
+  });
+
+  // add photo
+  app.querySelectorAll("[data-addphoto]").forEach(b=>{
+    b.onclick = ()=>{
+      S.photoTarget = b.dataset.addphoto;
+      document.getElementById("photoInput").click();
+    };
+  });
+
+  // delete photo
+  app.querySelectorAll("[data-del-photo]").forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.delPhoto, idx = +b.dataset.idx;
+      S.checks[id].photos.splice(idx,1);
+      render();
+    };
+  });
+
+  // topbar back
+  const tbBack = document.getElementById("topbar-back");
+  if(tbBack) tbBack.onclick = ()=>{
+    if(S.step==="home") return;
+    if(S.step==="form") S.step="home";
+    else if(S.step==="checklist") S.step="form";
+    else if(S.step==="report") S.step="checklist";
+    render(); renderTopbar();
+  };
+
+  // PWA install
+  const installBtn = document.getElementById("pwa-install-btn");
+  if(installBtn && S.deferredPrompt){
+    installBtn.onclick = async ()=>{
+      S.deferredPrompt.prompt();
+      const {outcome} = await S.deferredPrompt.userChoice;
+      if(outcome==="accepted") showToast("✓ Aplicação instalada!");
+      S.deferredPrompt = null;
+      document.getElementById("pwa-install-area").innerHTML="";
+    };
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// PHOTO HANDLER
+// ════════════════════════════════════════════════════════════════
+document.getElementById("photoInput").addEventListener("change", e=>{
+  const file = e.target.files[0];
+  if(!file || !S.photoTarget) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const id = S.photoTarget;
+    if(!S.checks[id]) S.checks[id]={};
+    if(!S.checks[id].photos) S.checks[id].photos=[];
+    S.checks[id].photos.push(ev.target.result);
+    S.photoTarget=null;
+    render();
+  };
+  reader.readAsDataURL(file);
+  e.target.value="";
+});
+
+// ════════════════════════════════════════════════════════════════
+// APP SHELL
+// ════════════════════════════════════════════════════════════════
+function buildShell(){
+  const app = document.getElementById("app");
+  app.outerHTML = `
+  <div id="app-shell" style="height:100%;display:flex;flex-direction:column;overflow:hidden">
+    <div id="topbar" class="topbar"></div>
+    <div id="app" style="flex:1;overflow:hidden;display:flex;flex-direction:column"></div>
+  </div>`;
+}
+buildShell();
+
+// ════════════════════════════════════════════════════════════════
+// PWA INSTALL PROMPT
+// ════════════════════════════════════════════════════════════════
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  S.deferredPrompt = e;
+  const area = document.getElementById("pwa-install-area");
+  if(area){
+    area.innerHTML=`<div class="pwa-banner">
+      <div class="ico">📲</div>
+      <div class="pwa-banner-text">
+        <h4>Instalar aplicação</h4>
+        <p>Adicione ao ecrã inicial para acesso offline</p>
+      </div>
+      <button class="pwa-install-btn" id="pwa-install-btn">Instalar</button>
+    </div>`;
+    document.getElementById("pwa-install-btn").onclick = async ()=>{
+      S.deferredPrompt.prompt();
+      const {outcome} = await S.deferredPrompt.userChoice;
+      if(outcome==="accepted") showToast("✓ Aplicação instalada!");
+      S.deferredPrompt=null;
+      area.innerHTML="";
+    };
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+// SERVICE WORKER (inline via blob)
+// ════════════════════════════════════════════════════════════════
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+// ════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════
+renderTopbar();
+render();
+</script>
+</body>
+</html>
